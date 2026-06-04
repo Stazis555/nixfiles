@@ -750,8 +750,39 @@ require("lazy").setup({
           lsp_fallback = not disable_filetypes[vim.bo[bufnr].filetype],
         }
       end,
+      formatters = {
+        jq = {
+          args = { "--indent", "2", "." },
+        },
+        biome_json = {
+          command = "biome",
+          args = {
+            "format",
+            "--format-with-errors",
+            "true",
+            "--stdin-file-path",
+            "file.jsonc",
+            "--indent-width",
+            "2",
+            "--indent-style",
+            "space",
+          },
+        },
+        prettier = {
+          -- Ensure tabWidth is 2 spaces
+          args = { "--tab-width", "2", "--parser", "typescript" },
+        },
+        injected = {
+          options = {
+            lang_to_formatters = {
+              json = { "biome_json" },
+            },
+          },
+        },
+      },
       formatters_by_ft = {
         lua = { "stylua" },
+        rust = { "injected", "rustfmt" },
         -- Conform can also run multiple formatters sequentially
         -- python = { "isort", "black" },
         --
@@ -1032,7 +1063,7 @@ require("lazy").setup({
         --  the list of additional_vim_regex_highlighting and disabled languages for indent.
         additional_vim_regex_highlighting = { "ruby" },
       },
-      indent = { enable = true, disable = { "ruby", "yaml" } },
+      -- indent = { enable = true, disable = { "ruby", "yaml" } },
     },
     init = function()
       local ensureInstalled = { "bash", "c", "html", "lua", "luadoc", "markdown", "vim", "vimdoc" }
@@ -1050,7 +1081,7 @@ require("lazy").setup({
           -- Enable treesitter highlighting and disable regex syntax
           pcall(vim.treesitter.start)
           -- Enable treesitter-based indentation
-          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          -- vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end,
       })
     end,

@@ -1,27 +1,5 @@
 {
   "nodes": {
-    "ambxst": {
-      "inputs": {
-        "axctl": "axctl",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1776100320,
-        "narHash": "sha256-cdorpcMPUgR6Xt9MCECu5Ny1C4tOSonjsTdKN+4pju0=",
-        "owner": "Stazis555",
-        "repo": "Ambxst",
-        "rev": "e9e447415e56a8c1d914503f87101cf5f6b0c854",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Stazis555",
-        "ref": "drop-easyeffects",
-        "repo": "Ambxst",
-        "type": "github"
-      }
-    },
     "aquamarine": {
       "inputs": {
         "hyprutils": [
@@ -52,27 +30,6 @@
       "original": {
         "owner": "hyprwm",
         "repo": "aquamarine",
-        "type": "github"
-      }
-    },
-    "axctl": {
-      "inputs": {
-        "nixpkgs": [
-          "ambxst",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1775093664,
-        "narHash": "sha256-V+G+xjZndXWACpN3YLkH1T8XePmGXJby4VpIwePKXsY=",
-        "owner": "Axenide",
-        "repo": "axctl",
-        "rev": "bb47ec7e39ee81f64daa45de2eb99d9a726e49a8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Axenide",
-        "repo": "axctl",
         "type": "github"
       }
     },
@@ -787,7 +744,6 @@
     },
     "root": {
       "inputs": {
-        "ambxst": "ambxst",
         "caelestia-shell": "caelestia-shell",
         "dms-plugin-registry": "dms-plugin-registry",
         "home-manager": "home-manager",

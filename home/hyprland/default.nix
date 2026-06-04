@@ -25,6 +25,7 @@
       ];
 
       "exec-once" = [
+        "easyeffects --gapplication-service"
         "waypaper --restore"
         "mako"
         # "hyprpaper"

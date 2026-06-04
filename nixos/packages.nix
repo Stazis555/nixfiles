@@ -44,9 +44,12 @@
     openssl
     nixfmt
     nautilus
+    biome
     # nushell
 
     geeqie
+
+    strawberry
 
     unzip
     brave
@@ -72,7 +75,16 @@
     cliphist
     notify-desktop
 
+    easyeffects
+
   ];
 
   services.playerctld.enable = true;
+  nixpkgs.overlays = [
+    (_: prev: {
+      openldap = prev.openldap.overrideAttrs {
+        doCheck = !prev.stdenv.hostPlatform.isi686;
+      };
+    })
+  ];
 }

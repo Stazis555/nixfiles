@@ -3,6 +3,7 @@
   imports = [
     # ./ambxst
     ./dms.nix
+    ./obs.nix
     ./keymapp
     ./yazi
     ./tailscale

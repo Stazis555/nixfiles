@@ -65,6 +65,8 @@
       "networkmanager"
       "wheel"
       "docker"
+      "input"
+      "plugdev"
     ];
     packages = with pkgs; [ ];
   };
@@ -88,8 +90,15 @@
   #   enableSSHSupport = true;
   # };
 
+  hardware.steam-hardware.enable = true;
   programs = {
-    steam.enable = true;
+    steam = {
+      enable = true;
+      extest.enable = true;
+      extraPackages = with pkgs; [
+        hidapi
+      ];
+    };
 
     _1password-gui.enable = true;
     thunar = {
@@ -123,6 +132,13 @@
         pipewire."quantum.conf" = {
           "context.properties" = {
             "default.clock.min-quantum" = 1024;
+          };
+        };
+        pipewire-pulse."92-low-latency" = {
+          "pulse.properties" = {
+            # Sets a stable 21ms minimum buffer to prevent dropouts
+            "pulse.min.req" = "1024/48000";
+            "pulse.min.quantum" = "1024/48000";
           };
         };
       };

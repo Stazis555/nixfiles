@@ -21,10 +21,10 @@
       url = "github:caelestia-dots/shell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    ambxst = {
-      url = "github:Stazis555/Ambxst?ref=drop-easyeffects";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # ambxst = {
+    #   url = "github:Stazis555/Ambxst?ref=drop-easyeffects";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
     dms-plugin-registry = {
       url = "github:AvengeMedia/dms-plugin-registry";
       inputs.nixpkgs.follows = "nixpkgs";
