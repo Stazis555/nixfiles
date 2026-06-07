@@ -5,6 +5,8 @@
   wayland.windowManager.hyprland = {
     enable = true;
 
+    configType = "hyprlang"; # @TODO: migrate to lua
+
     # plugins = [
     #   inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.csgo-vulkan-fix
     # ];
@@ -199,6 +201,9 @@
         "$mainMod+SHIFT, right, hy3:movewindow, r"
         "$mainMod+SHIFT, up, hy3:movewindow, u"
         "$mainMod+SHIFT, down, hy3:movewindow, d"
+
+        "$hy3MainMod, right, resizeactive, 20 0"
+        "$hy3MainMod, left, resizeactive, -20 0"
 
         "$mainMod, W, exec, dms ipc launcher toggle"
         "$mainMod, C, exec, dms ipc clipboard toggle"

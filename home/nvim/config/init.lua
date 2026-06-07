@@ -563,6 +563,50 @@ require("lazy").setup({
           --  For example, in C this would take you to the header.
           map("gD", vim.lsp.buf.declaration, "[G]oto [D]eclaration")
 
+          map("<leader>ih", function()
+            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
+          end, "[I]nlay [H]int Toggle")
+
+          -- vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+          --   pattern = "*.rs",
+          --   callback = function()
+          --     vim.lsp.inlay_hint.enable(true)
+          --   end,
+          -- })
+
+          -- local hint_group = vim.api.nvim_create_augroup("LSPInlayHintAuto", { clear = true })
+          -- vim.api.nvim_create_autocmd("LspProgress", {
+          --   group = hint_group,
+          --   callback = function(ev)
+          --     -- Check if the progress notification signals completion
+          --     if ev.data and ev.data.params and ev.data.params.value.kind == "end" then
+          --       local client = vim.lsp.get_client_by_id(ev.data.client_id)
+          --
+          --       -- Verify it's rust-analyzer and it supports hints
+          --       if client and client.name == "rust_analyzer" and client:supports_method("textDocument/inlayHint") then
+          --         -- Safely enable hints now that indexing is complete
+          --         vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
+          --
+          --         -- Optional: Clear this specific autocmd if you only want it to run once on launch
+          --         vim.api.nvim_del_autocmd(ev.id)
+          --       end
+          --     end
+          --   end,
+          -- })
+
+          -- vim.api.nvim_create_autocmd("LspAttach", {
+          --   group = vim.api.nvim_create_augroup("LSPInlayHintOnAttach", { clear = true }),
+          --   callback = function(args)
+          --     local client = vim.lsp.get_client_by_id(args.data.client_id)
+          --
+          --     -- Check if the attached server supports inlay hints
+          --     if client and client.server_capabilities.inlayHintProvider then
+          --       -- Enable inlay hints automatically
+          --       vim.lsp.inlay_hint.enable(true)
+          --     end
+          --   end,
+          -- })
+
           -- The following two autocommands are used to highlight references of the
           -- word under your cursor when your cursor rests there for a little while.
           --    See `:help CursorHold` for information about when this is executed
@@ -600,47 +644,6 @@ require("lazy").setup({
       local capabilities = vim.lsp.protocol.make_client_capabilities()
       capabilities = vim.tbl_deep_extend("force", capabilities, require("cmp_nvim_lsp").default_capabilities())
 
-      -- Enable the following language servers
-      --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
-      --
-      --  Add any additional override configuration in the following tables. Available keys are:
-      --  - cmd (table): Override the default command used to start the server
-      --  - filetypes (table): Override the default list of associated filetypes for the server
-      --  - capabilities (table): Override fields in capabilities. Can be used to disable certain LSP features.
-      --  - settings (table): Override the default settings passed when initializing the server.
-      --        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
-      -- local servers = {
-      --   -- clangd = {},
-      --   -- gopls = {},
-      --   -- pyright = {},
-      --   rust_analyzer = {},
-      --   -- yamlls = {},
-      --   -- gitlab_ci_ls = {},
-      --   -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
-      --   --
-      --   -- Some languages (like typescript) have entire language plugins that can be useful:
-      --   --    https://github.com/pmizio/typescript-tools.nvim
-      --   --
-      --   -- But for many setups, the LSP (`tsserver`) will work just fine
-      --   -- tsserver = {},
-      --   --
-      --
-      --   lua_ls = {
-      --     -- cmd = {...},
-      --     -- filetypes = { ...},
-      --     -- capabilities = {},
-      --     settings = {
-      --       Lua = {
-      --         completion = {
-      --           callSnippet = "Replace",
-      --         },
-      --         -- You can toggle below to ignore Lua_LS's noisy `missing-fields` warnings
-      --         -- diagnostics = { disable = { 'missing-fields' } },
-      --       },
-      --     },
-      --   },
-      -- }
-
       vim.lsp.config("lua_ls", {
         capabilities = capabilities,
         settings = {
@@ -651,6 +654,21 @@ require("lazy").setup({
             },
             completion = {
               callSnippet = "Replace",
+            },
+            runtime = {
+              -- Tell the language server you are using LuaJIT (used by Neovim)
+              version = "LuaJIT",
+            },
+            workspace = {
+              -- Stop the language server from constantly asking to configure your workspace
+              checkThirdParty = false,
+              -- Dynamically pull Nix-stored Neovim runtime and library directories
+              library = {
+                vim.env.VIMRUNTIME,
+                -- This pulls in configurations and plugin files managed by Nix
+                -- Alternative path structure for modern configurations:
+                unpack(vim.api.nvim_get_runtime_file("lua", true)),
+              },
             },
           },
         },
@@ -686,35 +704,6 @@ require("lazy").setup({
         settings = {},
       })
       vim.lsp.enable("gopls")
-
-      -- require('mason').setup()
-
-      -- local ensure_installed = vim.tbl_keys(servers or {})
-      -- vim.list_extend(ensure_installed, {
-      --   'stylua', -- Used to format Lua code
-      -- })
-      -- require('mason-tool-installer').setup { ensure_installed = ensure_installed }
-
-      -- require('mason-lspconfig').setup {
-      --   handlers = {
-      --     function(server_name)
-      --       local server = servers[server_name] or {}
-      --       -- This handles overriding only values explicitly passed
-      --       -- by the server configuration above. Useful when disabling
-      --       -- certain features of an LSP (for example, turning off formatting for tsserver)
-      --       server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-      --       require('lspconfig')[server_name].setup(server)
-      --     end,
-      --   },
-      -- }
-
-      -- vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
-      --   pattern = '*.gitlab*',
-      --   callback = function()
-      --     vim.bo.filetype = 'yaml.gitlab'
-      --   end,
-      -- })
-      --
 
       vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
         pattern = "*/templates/**/*.yaml",
