@@ -31,7 +31,6 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
-  nix.settings.substituters = [ "https://nixos-cache-proxy.cofob.dev" ];
   # networking.networkmanager.insertNameservers = [ "1.1.1.1" "8.8.8.8" ];
   services.resolved.enable = true;
 

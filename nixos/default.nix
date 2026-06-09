@@ -13,5 +13,6 @@
     ./hyprland.nix
     ./printing.nix
     ./tablet.nix
+    ./temporary.nix
   ];
 }
