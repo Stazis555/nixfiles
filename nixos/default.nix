@@ -14,5 +14,6 @@
     ./printing.nix
     ./tablet.nix
     ./temporary.nix
+    ./audio.nix
   ];
 }

@@ -1,0 +1,91 @@
+diff --git a/src/Hy3Layout.cpp b/src/Hy3Layout.cpp
+--- a/src/Hy3Layout.cpp
++++ b/src/Hy3Layout.cpp
+@@ -220,16 +220,6 @@
+ 	auto* rootNode = this->getWorkspaceRootGroup(ws.get());
+ 
+ 	if (rootNode != nullptr) {
+-		if (focalPoint) {
+-			auto window_at_point = g_pCompositor->vectorToWindowUnified(
+-			    *focalPoint,
+-			    RESERVED_EXTENTS | INPUT_EXTENTS
+-			);
+-
+-			if (window_at_point && window_at_point->m_workspace == ws) {
+-				opening_after = this->getNodeFromWindow(window_at_point.get());
+-			}
+-		}
+ 
+ 		if (!opening_after) opening_after = &rootNode->getFocusedNode();
+ 		opening_after = &opening_after->getPlacementActor();
+@@ -598,7 +588,7 @@
+ 
+ PHLWINDOW Hy3Layout::findFloatingWindowCandidate(const CWindow* from) {
+ 	// return the first floating window on the same workspace that has not asked not to be focused
+-	for (auto& w: g_pCompositor->m_windows | std::views::reverse) {
++	for (auto& w: Desktop::windowState()->windows() | std::views::reverse) {
+ 		if (w->m_isMapped && !w->isHidden() && w->m_isFloating && !w->isX11OverrideRedirect()
+ 		    && w->m_workspace == from->m_workspace && !w->m_X11ShouldntFocus
+ 		    && !w->m_ruleApplicator->noFocus().valueOrDefault() && w.get() != from)
+@@ -796,13 +786,16 @@
+ 		}
+ 
+ 		if (current_window->m_isFloating) {
+-			auto next_window =
+-			    g_pCompositor->getWindowInDirection(current_window, shiftToMathDirection(direction));
++			auto next_window = Desktop::windowState()->query().inDirection(
++			    current_window,
++			    shiftToMathDirection(direction)
++			);
+ 
+ 			if (next_window != nullptr) {
+ 				g_pInputManager->unconstrainMouse();
+ 				Desktop::focusState()->fullWindowFocus(next_window, Desktop::FOCUS_REASON_KEYBIND);
+-				if (warp) Hy3Layout::warpCursorToBox(next_window->m_position, next_window->m_size);
++				if (warp)
++					Hy3Layout::warpCursorToBox(next_window->position(Desktop::View::IGeometric::GEOMETRIC_CURRENT), next_window->size(Desktop::View::IGeometric::GEOMETRIC_CURRENT));
+ 			}
+ 			return;
+ 		}
+@@ -1637,7 +1630,11 @@
+ 		// special cased to prevent size being reset to 1 on group break
+ 		auto shift_parent = shift_actor->parent;
+ 		auto shift_actor_u = shift_parent->as_group().extractChildRaw(*shift_actor);
+-		auto iter = std::ranges::find(group_data.children, shift_parent);
++		auto iter = std::ranges::find_if(
++		    group_data.children.begin(),
++		    group_data.children.end(),
++		    [&](const auto& child) { return child.get() == shift_parent.get(); }
++		);
+ 		group_data.replaceChild(iter, std::move(shift_actor_u));
+ 	} else {
+ 		auto target_group_p = target_group->self;
+diff --git a/src/Hy3Node.cpp b/src/Hy3Node.cpp
+--- a/src/Hy3Node.cpp
++++ b/src/Hy3Node.cpp
+@@ -240,13 +240,14 @@
+ 		auto window = this->as_window();
+ 		window->setHidden(false);
+ 		Desktop::focusState()->fullWindowFocus(window, reason);
+-		if (warp) Hy3Layout::warpCursorToBox(window->m_position, window->m_size);
++		if (warp)
++			Hy3Layout::warpCursorToBox(window->position(Desktop::View::IGeometric::GEOMETRIC_CURRENT), window->size(Desktop::View::IGeometric::GEOMETRIC_CURRENT));
+ 		break;
+ 	}
+ 	case Hy3NodeType::Group: {
+ 		Desktop::focusState()->resetWindowFocus();
+ 		for (auto& window: this->windows()) {
+-			g_pCompositor->changeWindowZOrder(window.m_self.lock(), true);
++			Desktop::windowState()->raise(window.m_self.lock());
+ 		}
+ 
+ 		if (warp) Hy3Layout::warpCursorToBox(this->visualBox.pos(), this->visualBox.size());
+@@ -490,7 +491,7 @@
+ // Find the visible window with the highest z-order in this subtree.
+ static CWindow* findTopVisibleWindow(Hy3Node& node) {
+ 	CWindow* result = nullptr;
+-	auto& compositor_windows = g_pCompositor->m_windows;
++	auto& compositor_windows = Desktop::windowState()->windows();
+ 	auto it = compositor_windows.begin();
+ 	for (auto& window: node.windows(true)) {
+ 		for (auto search = it; search != compositor_windows.end(); ++search) {

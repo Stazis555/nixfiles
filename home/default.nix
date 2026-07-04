@@ -1,7 +1,8 @@
 { ... }:
 {
+
   imports = [
-    ./caelestia
+    # ./caelestia
     ./eza
     ./gtk
     ./hyprland

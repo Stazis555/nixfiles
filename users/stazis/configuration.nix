@@ -23,6 +23,8 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.supportedFilesystems = [ "ntfs" ];
 
+  # boot.kernelPackages = pkgs.linuxPackages_latest;
+
   networking.hostName = "nixos"; # Define your hostname.
   networking.firewall = {
     enable = true;
@@ -93,10 +95,10 @@
   programs = {
     steam = {
       enable = true;
-      extest.enable = true;
-      extraPackages = with pkgs; [
-        hidapi
-      ];
+      # extest.enable = true;
+      # extraPackages = with pkgs; [
+      #   hidapi
+      # ];
     };
 
     _1password-gui.enable = true;
@@ -116,33 +118,6 @@
   # sound.enable = true;
   # sound.mediaKeys.enable = true;
   hardware.alsa.enablePersistence = true;
-
-  services = {
-    pipewire = {
-      enable = true;
-      audio.enable = true;
-      pulse.enable = true;
-      alsa = {
-        enable = true;
-        support32Bit = true;
-      };
-      jack.enable = true;
-      extraConfig = {
-        pipewire."quantum.conf" = {
-          "context.properties" = {
-            "default.clock.min-quantum" = 1024;
-          };
-        };
-        pipewire-pulse."92-low-latency" = {
-          "pulse.properties" = {
-            # Sets a stable 21ms minimum buffer to prevent dropouts
-            "pulse.min.req" = "1024/48000";
-            "pulse.min.quantum" = "1024/48000";
-          };
-        };
-      };
-    };
-  };
 
   fonts.packages = with pkgs; [
     fira-code

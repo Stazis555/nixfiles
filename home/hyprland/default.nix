@@ -1,17 +1,27 @@
 { pkgs, inputs, ... }:
+let
+  hy3Patched = inputs.hy3.packages.${pkgs.stdenv.hostPlatform.system}.hy3.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [
+      ./patches/p.patch
+    ];
+  });
+in
 {
   # xdg.configFile."hypr/hyprpaper.conf".source = ./config/hyprpaper.conf;
+  # net
 
   wayland.windowManager.hyprland = {
     enable = true;
 
-    configType = "hyprlang"; # @TODO: migrate to lua
+    configType = "lua"; # @TODO: migrate to lua
 
     # plugins = [
     #   inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.csgo-vulkan-fix
     # ];
     # package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
-    plugins = [ inputs.hy3.packages.x86_64-linux.hy3 ];
+    plugins = [ hy3Patched ];
+
+    # plugins = [ inputs.hy3.packages.x86_64-linux.hy3 ];
 
     settings = {
       "$terminal" = "kitty -o allow_remote_control=yes";
