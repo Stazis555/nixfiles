@@ -8,12 +8,13 @@ let
 in
 {
   # xdg.configFile."hypr/hyprpaper.conf".source = ./config/hyprpaper.conf;
+  xdg.configFile."hypr/modules".source = ./config_lua/modules;
   # net
 
   wayland.windowManager.hyprland = {
     enable = true;
 
-    configType = "lua"; # @TODO: migrate to lua
+    configType = "lua";
 
     # plugins = [
     #   inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.csgo-vulkan-fix
@@ -23,6 +24,9 @@ in
 
     # plugins = [ inputs.hy3.packages.x86_64-linux.hy3 ];
 
+    extraConfig = builtins.readFile ./config_lua/hyprland.lua;
+
+    /*
     settings = {
       "$terminal" = "kitty -o allow_remote_control=yes";
       "$fileManager" = "dolphin";
@@ -311,6 +315,7 @@ in
           }
       }
     '';
+    */
   };
 
   home.packages = with pkgs; [
