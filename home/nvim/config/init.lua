@@ -651,6 +651,10 @@ require("lazy").setup({
             format = {
               enable = true,
               formatter = "stylua",
+              defaultConfig = {
+                indent_style = "spaces",
+                indents_size = "2",
+              },
             },
             completion = {
               callSnippet = "Replace",
@@ -740,6 +744,11 @@ require("lazy").setup({
         }
       end,
       formatters = {
+        stulya = {
+          options = {
+            indent_type = "Spaces",
+          },
+        },
         jq = {
           args = { "--indent", "2", "." },
         },
@@ -770,7 +779,7 @@ require("lazy").setup({
         },
       },
       formatters_by_ft = {
-        lua = { "stylua" },
+        -- lua = { "stylua" },
         rust = { "injected", "rustfmt" },
         -- Conform can also run multiple formatters sequentially
         -- python = { "isort", "black" },

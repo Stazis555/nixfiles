@@ -1,7 +1,19 @@
 diff --git a/src/Hy3Layout.cpp b/src/Hy3Layout.cpp
+index c0f68af..3bc1eca 100644
 --- a/src/Hy3Layout.cpp
 +++ b/src/Hy3Layout.cpp
-@@ -220,16 +220,6 @@
+@@ -13,7 +13,9 @@
+ #include <hyprland/src/desktop/DesktopTypes.hpp>
+ #include <hyprland/src/desktop/Workspace.hpp>
+ #include <hyprland/src/desktop/rule/Engine.hpp>
+-#include <hyprland/src/managers/PointerManager.hpp>
++#include <hyprland/src/desktop/state/GlobalWindowController.hpp>
++#include <hyprland/src/pointer/PointerController.hpp>
++#include <hyprland/src/pointer/PointerManager.hpp>
+ #include <hyprland/src/managers/SeatManager.hpp>
+ #include <hyprland/src/managers/input/InputManager.hpp>
+ #include <hyprland/src/plugins/PluginAPI.hpp>
+@@ -220,16 +222,6 @@ void Hy3Layout::insertNode(UP<Hy3Node> node_up, std::optional<Vector2D> focalPoi
  	auto* rootNode = this->getWorkspaceRootGroup(ws.get());
  
  	if (rootNode != nullptr) {
@@ -18,7 +30,7 @@ diff --git a/src/Hy3Layout.cpp b/src/Hy3Layout.cpp
  
  		if (!opening_after) opening_after = &rootNode->getFocusedNode();
  		opening_after = &opening_after->getPlacementActor();
-@@ -598,7 +588,7 @@
+@@ -598,7 +590,7 @@ PHLWINDOW Hy3Layout::findTiledWindowCandidate(const CWindow* from) {
  
  PHLWINDOW Hy3Layout::findFloatingWindowCandidate(const CWindow* from) {
  	// return the first floating window on the same workspace that has not asked not to be focused
@@ -27,7 +39,7 @@ diff --git a/src/Hy3Layout.cpp b/src/Hy3Layout.cpp
  		if (w->m_isMapped && !w->isHidden() && w->m_isFloating && !w->isX11OverrideRedirect()
  		    && w->m_workspace == from->m_workspace && !w->m_X11ShouldntFocus
  		    && !w->m_ruleApplicator->noFocus().valueOrDefault() && w.get() != from)
-@@ -796,13 +786,16 @@
+@@ -796,13 +788,16 @@ void Hy3Layout::shiftFocus(
  		}
  
  		if (current_window->m_isFloating) {
@@ -47,7 +59,34 @@ diff --git a/src/Hy3Layout.cpp b/src/Hy3Layout.cpp
  			}
  			return;
  		}
-@@ -1637,7 +1630,11 @@
+@@ -968,7 +963,7 @@ void Hy3Layout::moveNodeToWorkspace(
+ 	    && (focused_window_node == nullptr || focused_window->isFullscreen()))
+ 	{
+ 		g_pHyprRenderer->damageWindow(focused_window);
+-		g_pCompositor->moveWindowToWorkspaceSafe(focused_window, workspace);
++		Desktop::globalWindowController()->moveWindowToWorkspace(focused_window, workspace);
+ 	} else {
+ 		if (node == nullptr) return;
+ 
+@@ -1364,7 +1359,7 @@ void Hy3Layout::equalize(const CWorkspace* workspace, bool recursive) {
+ }
+ 
+ void Hy3Layout::warpCursorToBox(const Vector2D& pos, const Vector2D& size) {
+-	auto cursorpos = g_pPointerManager->position();
++	auto cursorpos = Pointer::mgr()->position();
+ 
+ 	if (cursorpos.x < pos.x || cursorpos.x >= pos.x + size.x || cursorpos.y < pos.y
+ 	    || cursorpos.y >= pos.y + size.y)
+@@ -1377,7 +1372,7 @@ void Hy3Layout::warpCursorWithFocus(const Vector2D& target, bool force) {
+ 	static const auto input_follows_mouse = CConfigValue<Config::INTEGER>("input:follow_mouse");
+ 	static const auto no_warps = CConfigValue<Config::INTEGER>("cursor:no_warps");
+ 
+-	g_pCompositor->warpCursorTo(target, force);
++	Pointer::pointerController()->warpTo(target, force);
+ 
+ 	if (*no_warps && !force) return;
+ 
+@@ -1637,7 +1632,11 @@ Hy3Node* Hy3Layout::shiftOrGetFocus(
  		// special cased to prevent size being reset to 1 on group break
  		auto shift_parent = shift_actor->parent;
  		auto shift_actor_u = shift_parent->as_group().extractChildRaw(*shift_actor);
@@ -61,9 +100,10 @@ diff --git a/src/Hy3Layout.cpp b/src/Hy3Layout.cpp
  	} else {
  		auto target_group_p = target_group->self;
 diff --git a/src/Hy3Node.cpp b/src/Hy3Node.cpp
+index 7b2c144..157fcf9 100644
 --- a/src/Hy3Node.cpp
 +++ b/src/Hy3Node.cpp
-@@ -240,13 +240,14 @@
+@@ -240,13 +240,14 @@ void Hy3Node::focus(bool warp, Desktop::eFocusReason reason) {
  		auto window = this->as_window();
  		window->setHidden(false);
  		Desktop::focusState()->fullWindowFocus(window, reason);
@@ -80,7 +120,7 @@ diff --git a/src/Hy3Node.cpp b/src/Hy3Node.cpp
  		}
  
  		if (warp) Hy3Layout::warpCursorToBox(this->visualBox.pos(), this->visualBox.size());
-@@ -490,7 +491,7 @@
+@@ -490,7 +491,7 @@ void Hy3Node::recalcSizePosRecursive(CBox offsets, bool no_animation) {
  // Find the visible window with the highest z-order in this subtree.
  static CWindow* findTopVisibleWindow(Hy3Node& node) {
  	CWindow* result = nullptr;
@@ -89,3 +129,115 @@ diff --git a/src/Hy3Node.cpp b/src/Hy3Node.cpp
  	auto it = compositor_windows.begin();
  	for (auto& window: node.windows(true)) {
  		for (auto search = it; search != compositor_windows.end(); ++search) {
+diff --git a/src/TabGroup.cpp b/src/TabGroup.cpp
+index c1155e7..50e968d 100644
+--- a/src/TabGroup.cpp
++++ b/src/TabGroup.cpp
+@@ -12,7 +12,7 @@
+ #include <hyprland/src/desktop/DesktopTypes.hpp>
+ #include <hyprland/src/desktop/Workspace.hpp>
+ #include <hyprland/src/helpers/Color.hpp>
+-#include <hyprland/src/managers/animation/AnimationManager.hpp>
++#include <hyprland/src/animation/AnimationManager.hpp>
+ #include <hyprland/src/managers/input/InputManager.hpp>
+ #include <hyprland/src/render/OpenGL.hpp>
+ #include <hyprland/src/render/Texture.hpp>
+@@ -51,56 +51,56 @@ CHyprColor merge_colors(Args... colors) {
+ }
+ 
+ Hy3TabBarEntry::Hy3TabBarEntry(Hy3TabBar& tab_bar, Hy3Node& node): tab_bar(tab_bar), node(&node) {
+-	g_pAnimationManager->createAnimation(
++	Animation::mgr()->createAnimation(
+ 	    0.0F,
+ 	    this->active,
+ 	    Config::animationTree()->getAnimationPropertyConfig("fadeSwitch"),
+ 	    AVARDAMAGE_NONE
+ 	);
+ 
+-	g_pAnimationManager->createAnimation(
++	Animation::mgr()->createAnimation(
+ 	    0.0F,
+ 	    this->focused,
+ 	    Config::animationTree()->getAnimationPropertyConfig("fadeSwitch"),
+ 	    AVARDAMAGE_NONE
+ 	);
+ 
+-	g_pAnimationManager->createAnimation(
++	Animation::mgr()->createAnimation(
+ 	    0.0F,
+ 	    this->urgent,
+ 	    Config::animationTree()->getAnimationPropertyConfig("fadeSwitch"),
+ 	    AVARDAMAGE_NONE
+ 	);
+ 
+-	g_pAnimationManager->createAnimation(
++	Animation::mgr()->createAnimation(
+ 	    0.0F,
+ 	    this->active_monitor,
+ 	    Config::animationTree()->getAnimationPropertyConfig("fadeSwitch"),
+ 	    AVARDAMAGE_NONE
+ 	);
+ 
+-	g_pAnimationManager->createAnimation(
++	Animation::mgr()->createAnimation(
+ 	    -1.0F,
+ 	    this->offset,
+ 	    Config::animationTree()->getAnimationPropertyConfig("windowsMove"),
+ 	    AVARDAMAGE_NONE
+ 	);
+ 
+-	g_pAnimationManager->createAnimation(
++	Animation::mgr()->createAnimation(
+ 	    -1.0F,
+ 	    this->width,
+ 	    Config::animationTree()->getAnimationPropertyConfig("windowsMove"),
+ 	    AVARDAMAGE_NONE
+ 	);
+ 
+-	g_pAnimationManager->createAnimation(
++	Animation::mgr()->createAnimation(
+ 	    1.0F,
+ 	    this->vertical_pos,
+ 	    Config::animationTree()->getAnimationPropertyConfig("windowsMove"),
+ 	    AVARDAMAGE_NONE
+ 	);
+ 
+-	g_pAnimationManager->createAnimation(
++	Animation::mgr()->createAnimation(
+ 	    0.0F,
+ 	    this->fade_opacity,
+ 	    Config::animationTree()->getAnimationPropertyConfig("windowsMove"),
+@@ -396,14 +396,14 @@ CHyprColor Hy3TabBarEntry::mergeColors(
+ }
+ 
+ Hy3TabBar::Hy3TabBar() {
+-	g_pAnimationManager->createAnimation(
++	Animation::mgr()->createAnimation(
+ 	    1.0f,
+ 	    this->fade_opacity,
+ 	    Config::animationTree()->getAnimationPropertyConfig("windowsMove"),
+ 	    AVARDAMAGE_NONE
+ 	);
+ 
+-	g_pAnimationManager->createAnimation(
++	Animation::mgr()->createAnimation(
+ 	    0.0F,
+ 	    this->locked,
+ 	    Config::animationTree()->getAnimationPropertyConfig("fadeSwitch"),
+@@ -585,14 +585,14 @@ Hy3TabGroupWrapper& Hy3TabGroupWrapper::operator=(UP<Hy3TabGroup> tg) {
+ }
+ 
+ Hy3TabGroup::Hy3TabGroup(Hy3Node& node) {
+-	g_pAnimationManager->createAnimation(
++	Animation::mgr()->createAnimation(
+ 	    Vector2D(0, 0),
+ 	    this->pos,
+ 	    Config::animationTree()->getAnimationPropertyConfig("windowsMove"),
+ 	    AVARDAMAGE_NONE
+ 	);
+ 
+-	g_pAnimationManager->createAnimation(
++	Animation::mgr()->createAnimation(
+ 	    Vector2D(0, 0),
+ 	    this->size,
+ 	    Config::animationTree()->getAnimationPropertyConfig("windowsMove"),
