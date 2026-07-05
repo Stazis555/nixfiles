@@ -478,7 +478,7 @@ require("lazy").setup({
 
       -- `neodev` configures Lua LSP for your Neovim config, runtime and plugins
       -- used for completion, annotations and signatures of Neovim apis
-      { "folke/neodev.nvim", opts = {} },
+      { "folke/lazydev.nvim", opts = {} },
     },
     config = function()
       -- Brief aside: **What is LSP?**
@@ -644,6 +644,13 @@ require("lazy").setup({
       local capabilities = vim.lsp.protocol.make_client_capabilities()
       capabilities = vim.tbl_deep_extend("force", capabilities, require("cmp_nvim_lsp").default_capabilities())
 
+      local lua_workspace_library = { vim.env.VIMRUNTIME }
+      vim.list_extend(lua_workspace_library, vim.api.nvim_get_runtime_file("lua", true))
+
+      if vim.env.HYPRLAND_STUBS and vim.uv.fs_stat(vim.env.HYPRLAND_STUBS) then
+        table.insert(lua_workspace_library, vim.env.HYPRLAND_STUBS)
+      end
+
       vim.lsp.config("lua_ls", {
         capabilities = capabilities,
         settings = {
@@ -651,10 +658,6 @@ require("lazy").setup({
             format = {
               enable = true,
               formatter = "stylua",
-              defaultConfig = {
-                indent_style = "spaces",
-                indents_size = "2",
-              },
             },
             completion = {
               callSnippet = "Replace",
@@ -666,13 +669,7 @@ require("lazy").setup({
             workspace = {
               -- Stop the language server from constantly asking to configure your workspace
               checkThirdParty = false,
-              -- Dynamically pull Nix-stored Neovim runtime and library directories
-              library = {
-                vim.env.VIMRUNTIME,
-                -- This pulls in configurations and plugin files managed by Nix
-                -- Alternative path structure for modern configurations:
-                unpack(vim.api.nvim_get_runtime_file("lua", true)),
-              },
+              library = lua_workspace_library,
             },
           },
         },
@@ -744,11 +741,6 @@ require("lazy").setup({
         }
       end,
       formatters = {
-        stulya = {
-          options = {
-            indent_type = "Spaces",
-          },
-        },
         jq = {
           args = { "--indent", "2", "." },
         },
@@ -779,7 +771,7 @@ require("lazy").setup({
         },
       },
       formatters_by_ft = {
-        -- lua = { "stylua" },
+        lua = { "stylua" },
         rust = { "injected", "rustfmt" },
         -- Conform can also run multiple formatters sequentially
         -- python = { "isort", "black" },
