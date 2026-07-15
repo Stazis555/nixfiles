@@ -31,8 +31,26 @@ hl.bind(main_mod .. " + ALT + S", hl.dsp.exec_cmd([[grim -g "$(slurp)" - | wl-co
 hl.bind(main_mod .. " + ALT + SHIFT + S", hl.dsp.exec_cmd("grimblast --freeze copy area | grim"))
 hl.bind(main_mod .. " + F", hl.dsp.window.fullscreen())
 
-hl.bind(main_mod .. " + Y", hl.dsp.exec_cmd([[amixer -c $(]] .. blue_mic_card .. [[) sset 'Mic' playback 5%+ | notify-desktop -u low "Mic volume: $(]] .. mic_volume .. [[)"]]))
-hl.bind(main_mod .. " + SHIFT + Y", hl.dsp.exec_cmd([[amixer -c $(]] .. blue_mic_card .. [[) sset 'Mic' playback 5%- | notify-desktop -u low "Mic volume: $(]] .. mic_volume .. [[)"]]))
+hl.bind(
+  main_mod .. " + Y",
+  hl.dsp.exec_cmd(
+    [[amixer -c $(]]
+      .. blue_mic_card
+      .. [[) sset 'Mic' playback 5%+ | notify-desktop -u low "Mic volume: $(]]
+      .. mic_volume
+      .. [[)"]]
+  )
+)
+hl.bind(
+  main_mod .. " + SHIFT + Y",
+  hl.dsp.exec_cmd(
+    [[amixer -c $(]]
+      .. blue_mic_card
+      .. [[) sset 'Mic' playback 5%- | notify-desktop -u low "Mic volume: $(]]
+      .. mic_volume
+      .. [[)"]]
+  )
+)
 
 hl.bind(main_mod .. " + mouse:272", hl.dsp.exec_cmd("hyprctl keyword dwindle:smart_split 1"))
 hl.bind(main_mod .. " + mouse:272", hl.dsp.exec_cmd("hyprctl keyword dwindle:smart_split 0"))
@@ -52,15 +70,24 @@ if hy3 ~= nil then
   hl.bind(hy3_main_mod .. " + SHIFT + e", hy3.expand("base"))
   hl.bind(hy3_main_mod .. " + g", hy3.change_group("opposite"))
 
-  hl.bind(main_mod .. " + left", hy3.move_focus("l"))
-  hl.bind(main_mod .. " + right", hy3.move_focus("r"))
-  hl.bind(main_mod .. " + up", hy3.move_focus("u"))
-  hl.bind(main_mod .. " + down", hy3.move_focus("d"))
-  hl.bind(main_mod .. " + SHIFT + left", hy3.move_window("l"))
-  hl.bind(main_mod .. " + SHIFT + right", hy3.move_window("r"))
-  hl.bind(main_mod .. " + SHIFT + up", hy3.move_window("u"))
-  hl.bind(main_mod .. " + SHIFT + down", hy3.move_window("d"))
+  -- hl.bind(main_mod .. " + left", hy3.move_focus("l"))
+  -- hl.bind(main_mod .. " + right", hy3.move_focus("r"))
+  -- hl.bind(main_mod .. " + up", hy3.move_focus("u"))
+  -- hl.bind(main_mod .. " + down", hy3.move_focus("d"))
+  -- hl.bind(main_mod .. " + SHIFT + left", hy3.move_window("l"))
+  -- hl.bind(main_mod .. " + SHIFT + right", hy3.move_window("r"))
+  -- hl.bind(main_mod .. " + SHIFT + up", hy3.move_window("u"))
+  -- hl.bind(main_mod .. " + SHIFT + down", hy3.move_window("d"))
 end
+
+hl.bind(main_mod .. " + left", hl.dsp.focus({ direction = "l" }))
+hl.bind(main_mod .. " + right", hl.dsp.focus({ direction = "r" }))
+hl.bind(main_mod .. " + up", hl.dsp.focus({ direction = "u" }))
+hl.bind(main_mod .. " + down", hl.dsp.focus({ direction = "d" }))
+hl.bind(main_mod .. " + SHIFT + left", hl.dsp.window.move({ direction = "l" }))
+hl.bind(main_mod .. " + SHIFT + right", hl.dsp.window.move({ direction = "r" }))
+hl.bind(main_mod .. " + SHIFT + up", hl.dsp.window.move({ direction = "u" }))
+hl.bind(main_mod .. " + SHIFT + down", hl.dsp.window.move({ direction = "d" }))
 
 hl.bind(hy3_main_mod .. " + right", hl.dsp.window.resize({ x = 20, y = 0, relative = true }))
 hl.bind(hy3_main_mod .. " + left", hl.dsp.window.resize({ x = -20, y = 0, relative = true }))
@@ -71,5 +98,13 @@ hl.bind(main_mod .. " + ESCAPE", hl.dsp.exec_cmd("dms ipc powermenu toggle"))
 hl.bind(main_mod .. " + SHIFT + comma", hl.dsp.exec_cmd("waypaper --random"))
 hl.bind(main_mod .. " + comma", hl.dsp.exec_cmd("waypaper"))
 
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 2%+"), { repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 2%-"), { repeating = true })
+hl.bind(
+  "XF86AudioRaiseVolume",
+  hl.dsp.exec_cmd("wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 2%+"),
+  { repeating = true }
+)
+hl.bind(
+  "XF86AudioLowerVolume",
+  hl.dsp.exec_cmd("wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 2%-"),
+  { repeating = true }
+)
