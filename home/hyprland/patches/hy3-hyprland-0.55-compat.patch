@@ -2,17 +2,33 @@ diff --git a/src/Hy3Layout.cpp b/src/Hy3Layout.cpp
 index c0f68af..3bc1eca 100644
 --- a/src/Hy3Layout.cpp
 +++ b/src/Hy3Layout.cpp
-@@ -13,7 +13,9 @@
+@@ -13,7 +13,10 @@
  #include <hyprland/src/desktop/DesktopTypes.hpp>
  #include <hyprland/src/desktop/Workspace.hpp>
  #include <hyprland/src/desktop/rule/Engine.hpp>
 -#include <hyprland/src/managers/PointerManager.hpp>
 +#include <hyprland/src/desktop/state/GlobalWindowController.hpp>
++#include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
 +#include <hyprland/src/pointer/PointerController.hpp>
 +#include <hyprland/src/pointer/PointerManager.hpp>
  #include <hyprland/src/managers/SeatManager.hpp>
  #include <hyprland/src/managers/input/InputManager.hpp>
  #include <hyprland/src/plugins/PluginAPI.hpp>
+@@ -51,6 +54,6 @@ PHLWORKSPACE workspace_for_action(bool allow_fullscreen) {
+ 
+ 	if (!valid(workspace)) return nullptr;
+-	if (!allow_fullscreen && workspace->m_hasFullscreenWindow) return nullptr;
++	if (!allow_fullscreen && Fullscreen::controller()->hasFullscreen(workspace)) return nullptr;
+ 	if (!hy3InstanceForWorkspace(workspace)) return nullptr;
+ 
+ 	return workspace;
+@@ -111,5 +114,5 @@ Hy3Layout::Hy3Layout() {
+ 		    auto view = ptr_surface->view();
+ 		    auto* window = dynamic_cast<Desktop::View::CWindow*>(view.get());
+-		    if (!window || window->m_isFloating || window->isFullscreen()) return;
++		    if (!window || window->m_isFloating || Fullscreen::controller()->isFullscreen(window->m_self.lock())) return;
+ 
+ 		    auto* node = this->getNodeFromWindow(window);
 @@ -220,16 +222,6 @@ void Hy3Layout::insertNode(UP<Hy3Node> node_up, std::optional<Vector2D> focalPoi
  	auto* rootNode = this->getWorkspaceRootGroup(ws.get());
  
@@ -39,7 +55,15 @@ index c0f68af..3bc1eca 100644
  		if (w->m_isMapped && !w->isHidden() && w->m_isFloating && !w->isX11OverrideRedirect()
  		    && w->m_workspace == from->m_workspace && !w->m_X11ShouldntFocus
  		    && !w->m_ruleApplicator->noFocus().valueOrDefault() && w.get() != from)
-@@ -796,13 +788,16 @@ void Hy3Layout::shiftFocus(
+@@ -791,6 +784,6 @@ void Hy3Layout::shiftFocus(
+ 	auto current_window = Desktop::focusState()->window();
+ 
+ 	if (current_window != nullptr) {
+-		if (current_window->m_workspace->m_hasFullscreenWindow) {
++		if (Fullscreen::controller()->hasFullscreen(current_window->m_workspace)) {
+ 			return;
+ 		}
+@@ -796,13 +789,16 @@ void Hy3Layout::shiftFocus(
  		}
  
  		if (current_window->m_isFloating) {
@@ -60,7 +84,8 @@ index c0f68af..3bc1eca 100644
  			return;
  		}
 @@ -968,7 +963,7 @@ void Hy3Layout::moveNodeToWorkspace(
- 	    && (focused_window_node == nullptr || focused_window->isFullscreen()))
+-	    && (focused_window_node == nullptr || focused_window->isFullscreen()))
++	    && (focused_window_node == nullptr || Fullscreen::controller()->isFullscreen(focused_window)))
  	{
  		g_pHyprRenderer->damageWindow(focused_window);
 -		g_pCompositor->moveWindowToWorkspaceSafe(focused_window, workspace);
@@ -133,12 +158,13 @@ diff --git a/src/TabGroup.cpp b/src/TabGroup.cpp
 index c1155e7..50e968d 100644
 --- a/src/TabGroup.cpp
 +++ b/src/TabGroup.cpp
-@@ -12,7 +12,7 @@
+@@ -12,7 +12,8 @@
  #include <hyprland/src/desktop/DesktopTypes.hpp>
  #include <hyprland/src/desktop/Workspace.hpp>
  #include <hyprland/src/helpers/Color.hpp>
 -#include <hyprland/src/managers/animation/AnimationManager.hpp>
 +#include <hyprland/src/animation/AnimationManager.hpp>
++#include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
  #include <hyprland/src/managers/input/InputManager.hpp>
  #include <hyprland/src/render/OpenGL.hpp>
  #include <hyprland/src/render/Texture.hpp>
@@ -241,3 +267,32 @@ index c1155e7..50e968d 100644
  	    Vector2D(0, 0),
  	    this->size,
  	    Config::animationTree()->getAnimationPropertyConfig("windowsMove"),
+@@ -654,7 +655,7 @@ void Hy3TabGroup::tick() {
+ 	this->bar.tick();
+ 
+ 	if (valid(this->workspace) && this->workspace->m_monitor) {
+-		auto has_fullscreen = this->workspace->m_hasFullscreenWindow;
++		auto has_fullscreen = Fullscreen::controller()->hasFullscreen(this->workspace);
+ 
+ 		if (!has_fullscreen && *no_gaps_when_only) {
+ 			auto* hy3 = hy3InstanceForWorkspace(this->workspace);
+diff --git a/src/dispatchers.cpp b/src/dispatchers.cpp
+--- a/src/dispatchers.cpp
++++ b/src/dispatchers.cpp
+@@ -4,6 +4,7 @@
+ 
+ #include <hyprland/src/Compositor.hpp>
+ #include <hyprland/src/desktop/DesktopTypes.hpp>
++#include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
+ #include <hyprland/src/plugins/PluginAPI.hpp>
+ #include <hyprutils/string/String.hpp>
+ #include <hyprutils/string/VarList.hpp>
+@@ -323,7 +324,7 @@ static SDispatchResult moveFocus(ShiftDirection shift, bool visible, std::option
+ 
+ 	static const auto no_cursor_warps = CConfigValue<Config::INTEGER>("cursor:no_warps");
+ 	auto warp_cursor = warp_override.value_or(!*no_cursor_warps);
+-	if (ws->m_hasFullscreenWindow) {
++	if (Fullscreen::controller()->hasFullscreen(ws)) {
+ 		hy3->focusMonitor(shift);
+ 		return SDispatchResult {};
+ 	}

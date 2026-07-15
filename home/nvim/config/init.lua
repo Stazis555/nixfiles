@@ -1005,6 +1005,30 @@ require("lazy").setup({
         options = {
           theme = "auto",
         },
+        tabline = {
+          lualine_a = {
+            {
+              "tabs",
+              mode = 1, -- 0: Tab number, 1: Page tab name, 2: Tab number + Page tab name
+
+              -- This function intercepts the path and forces it to show ONLY the file name
+              fmt = function(name, context)
+                -- Extract only the filename from the path
+                return vim.fn.fnamemodify(name, ":t")
+              end,
+
+              tabs_color = {
+                active = "lualine_a_normal", -- Color for the currently focused tab
+                inactive = "lualine_b_normal", -- Color for other open tabs
+              },
+            },
+          },
+          lualine_b = {},
+          lualine_c = {},
+          lualine_x = {},
+          lualine_y = {},
+          lualine_z = {},
+        },
         sections = {
           lualine_c = {
             { "filename", path = 1 },

@@ -22,8 +22,6 @@ in
     # package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
     plugins = [ hy3Patched ];
 
-    # plugins = [ inputs.hy3.packages.x86_64-linux.hy3 ];
-
     extraConfig = builtins.readFile ./config_lua/hyprland.lua;
 
     /*
