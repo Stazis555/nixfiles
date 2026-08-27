@@ -76,6 +76,7 @@
     notify-desktop
 
     easyeffects
+    protontricks
 
   ];
 

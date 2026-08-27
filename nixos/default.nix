@@ -4,6 +4,7 @@
     # ./ambxst
     ./dms.nix
     ./obs.nix
+    ./keys.nix
     ./keymapp
     ./yazi
     ./tailscale
