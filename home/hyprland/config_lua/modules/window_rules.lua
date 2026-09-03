@@ -45,3 +45,11 @@ hl.window_rule({
   },
   workspace = "unset",
 })
+
+-- Keep rendering
+hl.window_rule({
+  match = {
+    class = "^steam_app_[0-9]+$",
+  },
+  render_unfocused = true,
+})
