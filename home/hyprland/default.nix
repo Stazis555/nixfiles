@@ -1,11 +1,4 @@
-{ pkgs, inputs, ... }:
-let
-  hy3Patched = inputs.hy3.packages.${pkgs.stdenv.hostPlatform.system}.hy3.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ [
-      ./patches/hy3-hyprland-0.55-compat.patch
-    ];
-  });
-in
+{ pkgs, ... }:
 {
   # xdg.configFile."hypr/hyprpaper.conf".source = ./config/hyprpaper.conf;
   xdg.configFile."hypr/modules".source = ./config_lua/modules;
@@ -20,7 +13,8 @@ in
     #   inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.csgo-vulkan-fix
     # ];
     # package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
-    plugins = [ hy3Patched ];
+    # plugins = [ hy3Patched ];
+    # plugins = [ inputs.hy3.packages.x86_64-linux.hy3 ];
 
     extraConfig = builtins.readFile ./config_lua/hyprland.lua;
 
