@@ -53,3 +53,20 @@ hl.window_rule({
   },
   render_unfocused = true,
 })
+
+hl.window_rule({
+  name = "vesktop",
+  match = {
+    class = "vesktop",
+  },
+  scrolling_width = 0.5,
+})
+
+hl.window_rule({
+  name = "steam_friends",
+  match = {
+    class = "steam",
+    title = "Friends List",
+  },
+  scrolling_width = 0.1,
+})

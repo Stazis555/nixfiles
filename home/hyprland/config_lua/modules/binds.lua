@@ -53,7 +53,7 @@ hl.bind(
 )
 
 hl.bind(main_mod .. " + mouse:272", hl.dsp.exec_cmd("hyprctl keyword dwindle:smart_split 1"))
-hl.bind(main_mod .. " + mouse:272", hl.dsp.exec_cmd("hyprctl keyword dwindle:smart_split 0"))
+hl.bind(main_mod .. " + mouse:272", hl.dsp.exec_cmd("hyprctl keyword dwindle:smart_split 0"), { release = true })
 hl.bind(main_mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(main_mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
@@ -80,8 +80,22 @@ if hy3 ~= nil then
   -- hl.bind(main_mod .. " + SHIFT + down", hy3.move_window("d"))
 end
 
-hl.bind(main_mod .. " + left", hl.dsp.focus({ direction = "l" }))
-hl.bind(main_mod .. " + right", hl.dsp.focus({ direction = "r" }))
+-- Scrolling
+hl.bind(hy3_main_mod .. " + left", hl.dsp.layout("swapcol l"))
+hl.bind(hy3_main_mod .. " + right", hl.dsp.layout("swapcol r"))
+-- hl.bind(hy3_main_mod .. " + f", hl.dsp.layout("fit_into_view"))
+hl.bind(hy3_main_mod .. " + f", hl.dsp.layout("center"))
+hl.bind(hy3_main_mod .. " + comma", hl.dsp.layout("colresize +conf"))
+hl.bind(hy3_main_mod .. " + down", hl.dsp.window.resize({ y = -20, x = 0, relative = true }))
+hl.bind(hy3_main_mod .. " + up", hl.dsp.window.resize({ y = 20, x = 0, relative = true }))
+hl.bind(main_mod .. " + left", hl.dsp.layout("focus l"))
+hl.bind(main_mod .. " + right", hl.dsp.layout("focus r"))
+hl.bind(hy3_main_mod .. "+ mouse_down", hl.dsp.layout("move +10"))
+hl.bind(hy3_main_mod .. "+ mouse_up", hl.dsp.layout("move -10"))
+-- End
+
+-- hl.bind(main_mod .. " + left", hl.dsp.focus({ direction = "l" }))
+-- hl.bind(main_mod .. " + right", hl.dsp.focus({ direction = "r" }))
 hl.bind(main_mod .. " + up", hl.dsp.focus({ direction = "u" }))
 hl.bind(main_mod .. " + down", hl.dsp.focus({ direction = "d" }))
 hl.bind(main_mod .. " + SHIFT + left", hl.dsp.window.move({ direction = "l" }))
@@ -89,8 +103,8 @@ hl.bind(main_mod .. " + SHIFT + right", hl.dsp.window.move({ direction = "r" }))
 hl.bind(main_mod .. " + SHIFT + up", hl.dsp.window.move({ direction = "u" }))
 hl.bind(main_mod .. " + SHIFT + down", hl.dsp.window.move({ direction = "d" }))
 
-hl.bind(hy3_main_mod .. " + right", hl.dsp.window.resize({ x = 20, y = 0, relative = true }))
-hl.bind(hy3_main_mod .. " + left", hl.dsp.window.resize({ x = -20, y = 0, relative = true }))
+-- hl.bind(hy3_main_mod .. " + right", hl.dsp.window.resize({ x = 20, y = 0, relative = true }))
+-- hl.bind(hy3_main_mod .. " + left", hl.dsp.window.resize({ x = -20, y = 0, relative = true }))
 
 hl.bind(main_mod .. " + W", hl.dsp.exec_cmd("dms ipc launcher toggle"))
 hl.bind(main_mod .. " + C", hl.dsp.exec_cmd("dms ipc clipboard toggle"))

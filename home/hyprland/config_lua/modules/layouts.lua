@@ -5,6 +5,14 @@ hl.config({
   },
 
   master = {},
+
+  scrolling = {
+    fullscreen_on_one_column = false,
+    column_width = 0.35,
+    focus_fit_method = 0, -- Center, 1 = fit
+    -- follow_min_visible = 0,
+    -- follow_focus = false,
+  },
 })
 
 hl.layout.register("columns", {
