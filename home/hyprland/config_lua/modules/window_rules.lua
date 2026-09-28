@@ -21,6 +21,7 @@ hl.window_rule({
   match = { class = "(vesktop)" },
   workspace = "4 silent",
   no_initial_focus = true,
+  scrolling_width = 0.5,
 })
 
 hl.window_rule({
@@ -55,9 +56,9 @@ hl.window_rule({
 })
 
 hl.window_rule({
-  name = "vesktop",
+  name = "firefox",
   match = {
-    class = "vesktop",
+    class = "firefox",
   },
   scrolling_width = 0.5,
 })

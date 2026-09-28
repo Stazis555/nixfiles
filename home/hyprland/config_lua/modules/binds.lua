@@ -90,8 +90,8 @@ hl.bind(hy3_main_mod .. " + down", hl.dsp.window.resize({ y = -20, x = 0, relati
 hl.bind(hy3_main_mod .. " + up", hl.dsp.window.resize({ y = 20, x = 0, relative = true }))
 hl.bind(main_mod .. " + left", hl.dsp.layout("focus l"))
 hl.bind(main_mod .. " + right", hl.dsp.layout("focus r"))
-hl.bind(hy3_main_mod .. "+ mouse_down", hl.dsp.layout("move +10"))
-hl.bind(hy3_main_mod .. "+ mouse_up", hl.dsp.layout("move -10"))
+hl.bind("mouse_right", hl.dsp.layout("move +500"))
+hl.bind("mouse_left", hl.dsp.layout("move -500"))
 -- End
 
 -- hl.bind(main_mod .. " + left", hl.dsp.focus({ direction = "l" }))

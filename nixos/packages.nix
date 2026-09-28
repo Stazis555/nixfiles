@@ -11,6 +11,7 @@
     firefox
     chromium
     vesktop
+    sunshine
     weylus
     # (vesktop.overrideAttrs(oldAttrs: {
     #     version = "1.5.7";
