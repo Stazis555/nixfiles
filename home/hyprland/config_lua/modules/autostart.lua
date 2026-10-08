@@ -2,7 +2,8 @@ local blue_mic_card = [[arecord -l | rg Blue | rg -o 'card [0-9]+' | tr -d 'card
 
 local commands = {
   { command = "easyeffects --gapplication-service" },
-  { command = "waypaper --restore" },
+  -- { command = "waypaper --restore && sleep 1 && waypaper --random" },
+  { command = "waypaper --random" },
   { command = "mako" },
   { command = "hyprctl setcursor rose-pine-hyprcursor 28" },
   { command = "systemctl --user start hyprpolkitagent" },
@@ -14,7 +15,6 @@ local commands = {
   { command = "qbittorrent", rules = { workspace = "6 silent" } },
   { command = "wl-paste --watch cliphist store" },
   { command = "sleep 3 && hyprctl keyword general:layout hy3" },
-  { command = "waypaper --random" },
 }
 
 hl.on("hyprland.start", function()

@@ -4,6 +4,8 @@ hl.monitor({
   position = "0x0",
   scale = 1,
   bitdepth = 10,
+  -- vrr = 2,
+  -- cm = "auto",
 })
 
 hl.monitor({
@@ -11,4 +13,17 @@ hl.monitor({
   mode = "1920x1080",
   position = "320x1440",
   scale = 1,
+})
+
+hl.config({
+  -- misc = {
+  --   vrr = 2,
+  -- },
+  quirks = {
+    prefer_hdr = 2,
+  },
+  render = {
+    cm_auto_hdr = 1,
+    -- direct_scanout = 1,
+  },
 })

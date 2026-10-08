@@ -1,19 +1,18 @@
 local terminal = "kitty -o allow_remote_control=yes"
-local file_manager = "dolphin"
-local menu = "wofi --show drun"
+local file_manager = "nautilus"
 local main_mod = "SUPER"
-local hy3_main_mod = "SUPER + ALT"
+local layout_main_mod = "SUPER + ALT"
 
 local blue_mic_card = [[arecord -l | rg Blue | rg -o 'card [0-9]+' | tr -d 'card ']]
 local mic_volume = [[amixer -c $(]] .. blue_mic_card .. [[) get 'Mic' | rg -o '[0-9]+%' | head -1]]
 
 hl.bind(main_mod .. " + Q", hl.dsp.exec_cmd(terminal))
 hl.bind(main_mod .. " + SHIFT + C", hl.dsp.window.close())
-hl.bind(main_mod .. " + E", hl.dsp.exec_cmd(file_manager))
+hl.bind(main_mod .. " + B", hl.dsp.exec_cmd(file_manager))
 hl.bind(main_mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(main_mod .. " + R", hl.dsp.exec_cmd(menu))
+-- hl.bind(main_mod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(main_mod .. " + P", hl.dsp.window.pseudo())
-hl.bind(main_mod .. " + B", hl.dsp.layout("togglesplit"))
+-- hl.bind(main_mod .. " + B", hl.dsp.layout("togglesplit"))
 hl.bind(main_mod .. " + T", hl.dsp.layout("swapsplit"))
 hl.bind(main_mod .. " + SPACE", hl.dsp.exec_cmd("rofi -show drun"))
 hl.bind(main_mod .. " + SHIFT + SPACE", hl.dsp.exec_cmd("rofi -show run"))
@@ -58,40 +57,41 @@ hl.bind(main_mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(main_mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- hy3 exposes native Lua dispatcher factories when the plugin is loaded.
-local hy3 = hl.plugin.hy3
-if hy3 ~= nil then
-  hl.bind(hy3_main_mod .. " + d", hy3.make_group("h", { toggle = true }))
-  hl.bind(hy3_main_mod .. " + v", hy3.make_group("v", { toggle = true }))
-  hl.bind(hy3_main_mod .. " + t", hy3.make_group("tab", { toggle = true }))
-  hl.bind(hy3_main_mod .. " + f", hy3.change_focus("raise"))
-  hl.bind(hy3_main_mod .. " + SHIFT + f", hy3.change_focus("lower"))
-  hl.bind(hy3_main_mod .. " + x", hy3.lock_tab())
-  hl.bind(hy3_main_mod .. " + e", hy3.expand("expand"))
-  hl.bind(hy3_main_mod .. " + SHIFT + e", hy3.expand("base"))
-  hl.bind(hy3_main_mod .. " + g", hy3.change_group("opposite"))
-
-  -- hl.bind(main_mod .. " + left", hy3.move_focus("l"))
-  -- hl.bind(main_mod .. " + right", hy3.move_focus("r"))
-  -- hl.bind(main_mod .. " + up", hy3.move_focus("u"))
-  -- hl.bind(main_mod .. " + down", hy3.move_focus("d"))
-  -- hl.bind(main_mod .. " + SHIFT + left", hy3.move_window("l"))
-  -- hl.bind(main_mod .. " + SHIFT + right", hy3.move_window("r"))
-  -- hl.bind(main_mod .. " + SHIFT + up", hy3.move_window("u"))
-  -- hl.bind(main_mod .. " + SHIFT + down", hy3.move_window("d"))
-end
+-- local hy3 = hl.plugin.hy3
+-- if hy3 ~= nil then
+-- hl.bind(hy3_main_mod .. " + d", hy3.make_group("h", { toggle = true }))
+-- hl.bind(hy3_main_mod .. " + v", hy3.make_group("v", { toggle = true }))
+-- hl.bind(hy3_main_mod .. " + t", hy3.make_group("tab", { toggle = true }))
+-- hl.bind(hy3_main_mod .. " + f", hy3.change_focus("raise"))
+-- hl.bind(hy3_main_mod .. " + SHIFT + f", hy3.change_focus("lower"))
+-- hl.bind(hy3_main_mod .. " + x", hy3.lock_tab())
+-- hl.bind(hy3_main_mod .. " + e", hy3.expand("expand"))
+-- hl.bind(hy3_main_mod .. " + SHIFT + e", hy3.expand("base"))
+-- hl.bind(hy3_main_mod .. " + g", hy3.change_group("opposite"))
+--
+-- hl.bind(main_mod .. " + left", hy3.move_focus("l"))
+-- hl.bind(main_mod .. " + right", hy3.move_focus("r"))
+-- hl.bind(main_mod .. " + up", hy3.move_focus("u"))
+-- hl.bind(main_mod .. " + down", hy3.move_focus("d"))
+-- hl.bind(main_mod .. " + SHIFT + left", hy3.move_window("l"))
+-- hl.bind(main_mod .. " + SHIFT + right", hy3.move_window("r"))
+-- hl.bind(main_mod .. " + SHIFT + up", hy3.move_window("u"))
+-- hl.bind(main_mod .. " + SHIFT + down", hy3.move_window("d"))
+-- end
 
 -- Scrolling
-hl.bind(hy3_main_mod .. " + left", hl.dsp.layout("swapcol l"))
-hl.bind(hy3_main_mod .. " + right", hl.dsp.layout("swapcol r"))
+hl.bind(layout_main_mod .. " + left", hl.dsp.layout("swapcol l"))
+hl.bind(layout_main_mod .. " + right", hl.dsp.layout("swapcol r"))
 -- hl.bind(hy3_main_mod .. " + f", hl.dsp.layout("fit_into_view"))
-hl.bind(hy3_main_mod .. " + f", hl.dsp.layout("center"))
-hl.bind(hy3_main_mod .. " + comma", hl.dsp.layout("colresize +conf"))
-hl.bind(hy3_main_mod .. " + down", hl.dsp.window.resize({ y = -20, x = 0, relative = true }))
-hl.bind(hy3_main_mod .. " + up", hl.dsp.window.resize({ y = 20, x = 0, relative = true }))
+hl.bind(layout_main_mod .. " + f", hl.dsp.layout("center"))
+hl.bind(layout_main_mod .. " + comma", hl.dsp.layout("colresize +conf"))
+hl.bind(layout_main_mod .. " + down", hl.dsp.window.resize({ y = -20, x = 0, relative = true }))
+hl.bind(layout_main_mod .. " + up", hl.dsp.window.resize({ y = 20, x = 0, relative = true }))
 hl.bind(main_mod .. " + left", hl.dsp.layout("focus l"))
 hl.bind(main_mod .. " + right", hl.dsp.layout("focus r"))
-hl.bind("mouse_right", hl.dsp.layout("move +500"))
-hl.bind("mouse_left", hl.dsp.layout("move -500"))
+-- MX Master 3S gesture button: move the scrolling layout while held.
+hl.bind("CTRL + ALT + left", hl.dsp.layout("move -40"))
+hl.bind("CTRL + ALT + right", hl.dsp.layout("move +40"))
 -- End
 
 -- hl.bind(main_mod .. " + left", hl.dsp.focus({ direction = "l" }))
