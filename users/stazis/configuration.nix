@@ -65,12 +65,14 @@
     extraGroups = [
       "networkmanager"
       "wheel"
-      "docker"
-      "input"
-      "plugdev"
+      # "docker" # DO NOT ADD
+      # "input"
+      # "plugdev"
     ];
     packages = with pkgs; [ ];
   };
+
+  security.sudo.wheelNeedsPassword = true;
 
   # Enable automatic login for the user.
   services.getty.autologinUser = "stazis";
@@ -78,10 +80,20 @@
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
+  nix.settings = {
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+
+    substituters = [
+      "https://hyprland.cachix.org"
+    ];
+
+    trusted-public-keys = [
+      "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
+    ];
+  };
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.

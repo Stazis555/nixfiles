@@ -678,7 +678,14 @@ require("lazy").setup({
 
       vim.lsp.config("rust_analyzer", {
         capabilities = capabilities,
-        settings = {},
+        settings = {
+          ["rust-analyzer"] = {
+            check = {
+              command = "clippy",
+              -- extra_args = { --[[ ... ]] },
+            },
+          },
+        },
       })
       vim.lsp.enable("rust_analyzer")
 

@@ -89,9 +89,36 @@ hl.bind(layout_main_mod .. " + down", hl.dsp.window.resize({ y = -20, x = 0, rel
 hl.bind(layout_main_mod .. " + up", hl.dsp.window.resize({ y = 20, x = 0, relative = true }))
 hl.bind(main_mod .. " + left", hl.dsp.layout("focus l"))
 hl.bind(main_mod .. " + right", hl.dsp.layout("focus r"))
--- MX Master 3S gesture button: move the scrolling layout while held.
-hl.bind("CTRL + ALT + left", hl.dsp.layout("move -40"))
-hl.bind("CTRL + ALT + right", hl.dsp.layout("move +40"))
+
+-- Track LMB without swallowing ordinary clicks. Gesture + LMB switches one workspace.
+local left_click_held = false
+local chord_used = false
+hl.bind("mouse:272", function()
+  left_click_held = true
+  chord_used = false
+end, { non_consuming = true })
+hl.bind("mouse:272", function()
+  left_click_held = false
+  chord_used = false
+end, { release = true, non_consuming = true })
+
+local function mx_gesture(direction)
+  if left_click_held then
+    if not chord_used then
+      chord_used = true
+      hl.dispatch(hl.dsp.focus({ workspace = direction == "left" and "e+1" or "e-1" }))
+    end
+  else
+    hl.dispatch(hl.dsp.layout(direction == "left" and "move -40" or "move +40"))
+  end
+end
+
+hl.bind("CTRL + ALT + left", function()
+  mx_gesture("left")
+end)
+hl.bind("CTRL + ALT + right", function()
+  mx_gesture("right")
+end)
 -- End
 
 -- hl.bind(main_mod .. " + left", hl.dsp.focus({ direction = "l" }))
