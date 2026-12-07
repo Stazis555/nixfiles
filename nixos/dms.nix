@@ -1,7 +1,7 @@
 { inputs, pkgs, ... }:
 {
   imports = [ inputs.dms-plugin-registry.nixosModules.default ];
-  programs.dms-shell = {
+  programs.dux-shell = {
     enable = true;
     plugins = {
       mpvpaperWallpaper.enable = true;

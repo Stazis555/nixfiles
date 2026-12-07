@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 {
   # xdg.configFile."hypr/hyprpaper.conf".source = ./config/hyprpaper.conf;
   xdg.configFile."hypr/modules".source = ./config_lua/modules;
@@ -6,13 +6,13 @@
 
   wayland.windowManager.hyprland = {
     enable = true;
+    package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
 
     configType = "lua";
 
     # plugins = [
     #   inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.csgo-vulkan-fix
     # ];
-    # package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
     # plugins = [ hy3Patched ];
     # plugins = [ inputs.hy3.packages.x86_64-linux.hy3 ];
 

@@ -37,7 +37,6 @@
       nixpkgs,
       home-manager,
       rust-overlay,
-      hyprland,
       ...
     }@inputs:
     let
@@ -63,7 +62,6 @@
           inherit pkgs;
           extraSpecialArgs = { inherit inputs; };
           modules = [
-            hyprland.homeManagerModules.default
             ./users/stazis/home.nix
           ];
         };

@@ -11,6 +11,13 @@ hl.window_rule({
 })
 
 hl.window_rule({
+  name = "screen-share-picker",
+  match = { class = "^hyprland-share-picker$" },
+  float = true,
+  center = true,
+})
+
+hl.window_rule({
   name = "windowrule-2",
   match = { initial_class = "(bevy)" },
   float = true,

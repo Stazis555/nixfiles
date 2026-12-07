@@ -1,4 +1,7 @@
-{ ... }: {
+{ config, ... }: {
+  # Launch JACK applications with `pw-jack <program>`.
+  environment.systemPackages = [ config.services.pipewire.package.jack ];
+
   services = {
     pipewire = {
       enable = true;
@@ -8,7 +11,6 @@
         enable = true;
         support32Bit = true;
       };
-      jack.enable = true;
       # extraConfig = {
       #   pipewire."quantum.conf" = {
       #     "context.properties" = {

@@ -11,6 +11,7 @@
     firefox
     chromium
     vesktop
+    (callPackage ./serein/package.nix { })
     sunshine
     weylus
     # (vesktop.overrideAttrs(oldAttrs: {
