@@ -26,8 +26,8 @@ in
         nodejs
         stylua
         rust-analyzer
-        cargo
-        rustc
+        # cargo
+        # rustc
         nixd
         typescript-language-server
       ];

@@ -1,14 +1,14 @@
 local blue_mic_card = [[arecord -l | rg Blue | rg -o 'card [0-9]+' | tr -d 'card ']]
 
 local commands = {
-  { command = "easyeffects --gapplication-service" },
+  { command = "easyeffects --service-mode --hide-window" },
   -- { command = "waypaper --restore && sleep 1 && waypaper --random" },
   { command = "waypaper --random" },
   { command = "mako" },
   { command = "hyprctl setcursor rose-pine-hyprcursor 28" },
   { command = "systemctl --user start hyprpolkitagent" },
-  -- { command = "sleep 2 && vesktop", rules = { workspace = "4 silent" } },
-  { command = "sleep 2 && serein", rules = { workspace = "4 silent" } },
+  { command = "sleep 2 && vesktop", rules = { workspace = "4 silent" } },
+  -- { command = "sleep 2 && serein", rules = { workspace = "4 silent" } },
   { command = "sleep 3 && Telegram", rules = { workspace = "4 silent" } },
   { command = "steam" },
   { command = "1password", rules = { workspace = "6 silent" } },

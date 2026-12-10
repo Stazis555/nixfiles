@@ -8,7 +8,8 @@ hl.config({
     },
     resize_on_border = false,
     allow_tearing = false,
-    layout = "scrolling",
+    layout = "dwindle",
+    -- layout = "scrolling",
   },
 
   decoration = {

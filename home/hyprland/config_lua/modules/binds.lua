@@ -80,15 +80,15 @@ hl.bind(main_mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- end
 
 -- Scrolling
-hl.bind(layout_main_mod .. " + left", hl.dsp.layout("swapcol l"))
-hl.bind(layout_main_mod .. " + right", hl.dsp.layout("swapcol r"))
+-- hl.bind(layout_main_mod .. " + left", hl.dsp.layout("swapcol l"))
+-- hl.bind(layout_main_mod .. " + right", hl.dsp.layout("swapcol r"))
 -- hl.bind(hy3_main_mod .. " + f", hl.dsp.layout("fit_into_view"))
-hl.bind(layout_main_mod .. " + f", hl.dsp.layout("center"))
-hl.bind(layout_main_mod .. " + comma", hl.dsp.layout("colresize +conf"))
-hl.bind(layout_main_mod .. " + down", hl.dsp.window.resize({ y = -20, x = 0, relative = true }))
-hl.bind(layout_main_mod .. " + up", hl.dsp.window.resize({ y = 20, x = 0, relative = true }))
-hl.bind(main_mod .. " + left", hl.dsp.layout("focus l"))
-hl.bind(main_mod .. " + right", hl.dsp.layout("focus r"))
+-- hl.bind(layout_main_mod .. " + f", hl.dsp.layout("center"))
+-- hl.bind(layout_main_mod .. " + comma", hl.dsp.layout("colresize +conf"))
+-- hl.bind(layout_main_mod .. " + down", hl.dsp.window.resize({ y = -20, x = 0, relative = true }))
+-- hl.bind(layout_main_mod .. " + up", hl.dsp.window.resize({ y = 20, x = 0, relative = true }))
+-- hl.bind(main_mod .. " + left", hl.dsp.layout("focus l"))
+-- hl.bind(main_mod .. " + right", hl.dsp.layout("focus r"))
 
 -- Track LMB without swallowing ordinary clicks. Gesture + LMB switches one workspace.
 local left_click_held = false
@@ -121,8 +121,9 @@ hl.bind("CTRL + ALT + right", function()
 end)
 -- End
 
--- hl.bind(main_mod .. " + left", hl.dsp.focus({ direction = "l" }))
--- hl.bind(main_mod .. " + right", hl.dsp.focus({ direction = "r" }))
+-- Dwindle: focus with SUPER, move with SHIFT, resize with ALT.
+hl.bind(main_mod .. " + left", hl.dsp.focus({ direction = "l" }))
+hl.bind(main_mod .. " + right", hl.dsp.focus({ direction = "r" }))
 hl.bind(main_mod .. " + up", hl.dsp.focus({ direction = "u" }))
 hl.bind(main_mod .. " + down", hl.dsp.focus({ direction = "d" }))
 hl.bind(main_mod .. " + SHIFT + left", hl.dsp.window.move({ direction = "l" }))
@@ -130,8 +131,10 @@ hl.bind(main_mod .. " + SHIFT + right", hl.dsp.window.move({ direction = "r" }))
 hl.bind(main_mod .. " + SHIFT + up", hl.dsp.window.move({ direction = "u" }))
 hl.bind(main_mod .. " + SHIFT + down", hl.dsp.window.move({ direction = "d" }))
 
--- hl.bind(hy3_main_mod .. " + right", hl.dsp.window.resize({ x = 20, y = 0, relative = true }))
--- hl.bind(hy3_main_mod .. " + left", hl.dsp.window.resize({ x = -20, y = 0, relative = true }))
+hl.bind(layout_main_mod .. " + left", hl.dsp.window.resize({ x = -20, y = 0, relative = true }))
+hl.bind(layout_main_mod .. " + right", hl.dsp.window.resize({ x = 20, y = 0, relative = true }))
+hl.bind(layout_main_mod .. " + up", hl.dsp.window.resize({ x = 0, y = 20, relative = true }))
+hl.bind(layout_main_mod .. " + down", hl.dsp.window.resize({ x = 0, y = -20, relative = true }))
 
 hl.bind(main_mod .. " + W", hl.dsp.exec_cmd("dms ipc launcher toggle"))
 hl.bind(main_mod .. " + C", hl.dsp.exec_cmd("dms ipc clipboard toggle"))

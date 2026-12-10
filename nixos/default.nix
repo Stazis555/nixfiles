@@ -16,5 +16,6 @@
     ./tablet.nix
     ./temporary.nix
     ./audio.nix
+    ./kde.nix
   ];
 }
